@@ -1,0 +1,6 @@
+# Core LangChain toolkit: one shared way to talk to any LLM
+langchain
+# Connects LangChain to Google Gemini
+langchain-google-genai
+# Loads secrets from the .env file into the program
+python-dotenv

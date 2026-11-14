@@ -1,0 +1,26 @@
+# config.py: every setting for the project lives here, in one place
+
+import os  # built-in module that lets Python read environment variables
+from dotenv import load_dotenv  # function from python-dotenv that reads the .env file
+
+load_dotenv()  # read .env and load each NAME=value line as an environment variable
+
+# Which company's model to use; "google_genai" is LangChain's name for Gemini
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "google_genai")  # use .env's value if set, otherwise Gemini
+
+# Which exact model to use from that provider
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-3.5-flash")  # stable Gemini Flash model (worked on the free tier when 3.8 was overloaded)
+
+# How random the answers are (0 = predictable, 1 = creative)
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.2"))  # float() turns the text "0.2" into the number 0.2
+
+# The Gemini key from .env (None if it's missing)
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")  # no default value: a key must come from .env, never from code
+
+
+def check_settings():  # a function we'll call before using the LLM, to catch setup mistakes early
+    """Stop with a clear message if a required key is missing."""  # docstring: a short note on what the function does
+    if LLM_PROVIDER == "google_genai" and not GOOGLE_API_KEY:  # using Gemini but no key was found
+        raise ValueError(  # stop the program with an error
+            "GOOGLE_API_KEY is missing. Add it to the .env file in the project folder."  # message explaining the fix
+        )  # end of the error

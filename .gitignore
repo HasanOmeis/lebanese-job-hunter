@@ -1,0 +1,20 @@
+# Secret keys: never upload
+.env
+
+# The virtual environment: large, and anyone can rebuild it from requirements.txt
+.venv/
+
+# Python's automatic cache files
+__pycache__/
+
+# Compiled Python files (any file ending in .pyc)
+*.pyc
+
+# Jupyter's automatic notebook backups
+.ipynb_checkpoints/
+
+# VS Code's personal editor settings
+.vscode/
+
+# Windows' hidden thumbnail cache files
+Thumbs.db
