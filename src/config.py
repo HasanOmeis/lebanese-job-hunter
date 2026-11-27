@@ -17,10 +17,17 @@ LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.2"))  # float() turns th
 # The Gemini key from .env (None if it's missing)
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")  # no default value: a key must come from .env, never from code
 
+# The Exa search key from .env (None if it's missing)
+EXA_API_KEY = os.getenv("EXA_API_KEY")  # no default value: like the Gemini key, it must come from .env
 
-def check_settings():  # a function we'll call before using the LLM, to catch setup mistakes early
+
+def check_settings():  # a function we'll call before running the project, to catch setup mistakes early
     """Stop with a clear message if a required key is missing."""  # docstring: a short note on what the function does
     if LLM_PROVIDER == "google_genai" and not GOOGLE_API_KEY:  # using Gemini but no key was found
         raise ValueError(  # stop the program with an error
             "GOOGLE_API_KEY is missing. Add it to the .env file in the project folder."  # message explaining the fix
+        )  # end of the error
+    if not EXA_API_KEY:  # the job search needs Exa, so this key is required whatever LLM we use
+        raise ValueError(  # stop the program with an error
+            "EXA_API_KEY is missing. Add it to the .env file in the project folder."  # message explaining the fix
         )  # end of the error

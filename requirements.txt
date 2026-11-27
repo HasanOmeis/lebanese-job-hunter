@@ -4,3 +4,7 @@ langchain
 langchain-google-genai
 # Loads secrets from the .env file into the program
 python-dotenv
+# Searches Lebanese and regional job boards through the Exa API
+exa-py
+# Simple web requests, used for the Jobicy remote jobs API
+requests
