@@ -35,6 +35,9 @@ SKILL_ALIASES = {  # a dictionary: the key is the other name, the value is the s
     "ci cd": "ci/cd",  # written with a space -> with a slash
     "cicd": "ci/cd",  # written together -> with a slash
     "github action": "github actions",  # singular -> the official plural name
+    "container": "docker",  # general word for what Docker makes -> the tool name
+    "containers": "docker",  # plural of the general word -> the tool name
+    "containerization": "docker",  # the practice of using containers -> the tool name
 }  # end of the dictionary
 
 
