@@ -5,6 +5,7 @@ import re  # built-in module for "regular expressions" (text patterns); we use i
 
 import requests  # simple library for calling web APIs
 
+from src.config import MAX_TEXT_CHARS  # the shared text length limit from config.py
 from src.search.models import JobResult  # the shared shape every job result must have
 
 JOBICY_URL = "https://jobicy.com/api/v2/remote-jobs"  # Jobicy's API address
@@ -42,7 +43,7 @@ def search_jobicy(keyword: str, count: int = 10, geo: str | None = None) -> list
             title=f"{title} at {company}",  # e.g. "ML Engineer at Monzo"
             link=item.get("url", ""),  # the original Jobicy post; Jobicy asks that we always link back to it
             source="jobicy",  # mark which source found it, so we can credit Jobicy
-            text=(details + description)[:4000],  # header + description, cut at 4000 characters like Exa
+            text=(details + description)[:MAX_TEXT_CHARS],  # header + description, cut at the shared limit like Exa
         )  # end of the JobResult
         jobs.append(job)  # add this job to the end of our list
     return jobs  # hand the finished list back to whoever called search_jobicy()

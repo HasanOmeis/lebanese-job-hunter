@@ -2,6 +2,7 @@
 
 from exa_py import Exa  # Exa's official library: sends our searches to Exa and gives back results
 from src import config  # our settings file (it holds EXA_API_KEY)
+from src.config import MAX_TEXT_CHARS  # the shared text length limit from config.py
 from src.search.models import JobResult  # the shared shape every job result must have
 
 # The job boards we checked together (robots.txt allows reading their job posts)
@@ -45,7 +46,7 @@ def search_exa(query: str, num_results: int = 10) -> list[JobResult]:  # search 
         query,  # what to look for, e.g. "machine learning engineer Lebanon"
         num_results=num_results,  # how many results to ask for (each one uses search credit)
         include_domains=JOB_BOARDS,  # only look inside our 4 checked job boards
-        contents={"text": {"max_characters": 4000}},  # also return each page's text, cut at 4000 characters to stay small
+        contents={"text": {"max_characters": MAX_TEXT_CHARS}},  # also return each page's text, cut at the shared limit
     )  # end of the search call
     jobs = []  # an empty list; we'll add one JobResult per good result
     for result in response.results:  # go through each result Exa sent back
