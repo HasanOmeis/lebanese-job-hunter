@@ -20,6 +20,7 @@ class AgentState(TypedDict):                      # the shared "notebook" every 
     good_count: int                               # how many jobs scored Good or Strong
     need_more_search: bool                        # True when there are too few good matches
     summary: str                                  # one-line summary from the rank step
+    cover_letter: dict                            # the letter for the top job ({} when there is none)
     log: Annotated[list[str], operator.add]       # step-by-step log; each node ADDS its lines
 
 
@@ -39,5 +40,6 @@ def make_start_state(profile: dict, max_rounds: int = MAX_ROUNDS, max_new_jobs: 
         "good_count": 0,                          # no good matches yet
         "need_more_search": True,                 # at the start we obviously need to search
         "summary": "",                            # no summary yet
+        "cover_letter": {},                       # no letter yet (the letter node fills it at the end)
         "log": ["Agent started."],                # first line of the step log
     }

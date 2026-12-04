@@ -2,6 +2,8 @@ import json                                       # to read the saved sample job
 
 from src.agent.graph import build_graph           # builds the agent (with optional fake nodes)
 from src.agent.state import make_start_state      # the starting state
+from src.agent.letter_node import make_letter_node  # builds a letter node with any writer
+from src.letter.models import CoverLetter         # the letter form (the fake writer fills it by hand)
 from tests.my_profile import MY_PROFILE           # your real profile
 
 with open("data/sample_jobs.json", encoding="utf-8") as f:  # the 14 raw sample jobs from Day 2
@@ -30,7 +32,21 @@ def fake_search(state):                           # fake search node: serves the
     }
 
 
-app = build_graph(plan=fake_plan, search=fake_search, replan=fake_replan)  # agent with fake plan/search/replan
+def fake_writer(context):                         # fake letter writer: builds a short letter from the context, no Gemini
+    job = context["job"]                          # the job part of the context
+    return CoverLetter(                           # fill the form by hand
+        subject=f"Application for {job['title']} at {job['company']}",  # subject with the real title and company
+        greeting=f"Dear Hiring Team at {job['company']},",  # greeting with the real company
+        paragraphs=[                              # 3 short paragraphs (too short on purpose, so the checker reports it)
+            f"I am applying for the {job['title']} role at {job['company']}.",  # paragraph 1
+            "This is a fake letter from the dry run, with 0 Gemini requests and 1 test number: 488.",  # paragraph 2 (has a number)
+            "Thank you for your time.",           # paragraph 3
+        ],                                        # end of paragraphs
+        closing="Best regards,",                  # sign-off
+    )                                             # end of the fake letter
+
+
+app = build_graph(plan=fake_plan, search=fake_search, replan=fake_replan, letter=make_letter_node(writer=fake_writer))  # agent with 4 fake nodes
 final = app.invoke(make_start_state(MY_PROFILE))  # run the WHOLE loop from start to END; returns the final state
 
 print("=== Step log ===")                         # header
@@ -40,3 +56,9 @@ print("\n=== Final state ===")                    # header
 print("Rounds:", final["round"], "| Used queries:", final["used_queries"])  # expect 2 rounds, 2 phrases
 print("Jobs extracted in total:", len(final["all_extracted"]))  # expect 12 (6 + 6): the reducer joined both rounds
 print("Top jobs:", [f"{j['match']['total']} {j['title'][:30]}" for j in final["top_jobs"]])  # the best open jobs
+print("\n=== Cover letter ===")                   # header
+letter = final["cover_letter"]                    # the letter dict from the letter node
+print("For:", letter.get("job_title"), "at", letter.get("company"), "|", letter.get("words"), "words")  # which job + length
+print("Problems:", letter.get("problems"))        # checker results
+print()                                           # empty line
+print(letter.get("text", "(no letter)"))          # the ready-to-copy text
